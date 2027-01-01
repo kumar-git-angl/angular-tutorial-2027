@@ -7,6 +7,7 @@ import { provideApollo } from 'apollo-angular';
 import { HttpLink } from 'apollo-angular/http';
 import { ApolloLink, InMemoryCache } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
+import { environment } from '../environments/environment';
 
 const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = localStorage.getItem('auth_token');
@@ -27,7 +28,7 @@ export const appConfig: ApplicationConfig = {
       const httpLink = inject(HttpLink);
       return {
         link: httpLink.create({
-          uri: 'https://angular-tutorial-2026-new-qid3ndo39-start-from-zero.vercel.app/graphql',
+          uri: environment.apiUrl,
         }),
         cache: new InMemoryCache(),
       };
