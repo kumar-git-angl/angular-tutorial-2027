@@ -2,16 +2,13 @@ import { GraphQLError } from "graphql";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { pool } from "./db.js";
-
-const JWT_SECRET = process.env.JWT_SECRET;
+import { config } from "./config/index.js";
 
 export const resolvers = {
   Query: {
     me: async (_, __, context) => {
       if (!context.user) {
-        throw new GraphQLError("Not Authenticated", {
-          extensions: { code: "UNAUTHENTICATED" },
-        });
+        return null;
       }
       const res = await pool.query(
         "SELECT id, username, email from users where id=$1",
@@ -34,8 +31,8 @@ export const resolvers = {
         );
 
         const user = result.rows[0];
-        const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
-          expiresIn: "7d",
+        const token = jwt.sign({ userId: user.id }, config.jwtSecret, {
+          expiresIn: config.jwtExpiresIn,
         });
 
         return { token, user };
@@ -69,8 +66,8 @@ export const resolvers = {
         });
       }
 
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
-        expiresIn: "7d",
+      const token = jwt.sign({ userId: user.id }, config.jwtSecret, {
+        expiresIn: config.jwtExpiresIn,
       });
 
       return {
